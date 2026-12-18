@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portal de pesquisa: repositório e rastreabilidade · Ingrid Humia</title>
+<meta property="og:title" content="Portal de pesquisa: repositório e rastreabilidade · Ingrid Humia">
+<meta property="og:description" content="Protótipo navegável de um repositório de pesquisa com atomic research e agentes de IA: da fonte de dados à solução, com a trilha de cada decisão.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1716);--ink:light-dark(#13201e,#e8efe9);--mute:light-dark(#5b6b67,#9fb0ab);
+--line:light-dark(#dfe6e3,#24332f);--card:light-dark(#f6f8f7,#16211f);--deep:#00463c;--lime:#e6f5c8;--coral:#ff6f59;
+--hi:light-dark(#00463c,#7fd1b9);--dim:.28}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;margin:0;line-height:1.08;text-wrap:balance}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.top{background:var(--deep);color:#fff}
+.wrap{max-width:1320px;margin:0 auto}
+.back{display:inline-block;color:var(--lime);font-size:14px;margin-bottom:18px;text-decoration:none}
+.back:hover{text-decoration:underline}
+.top h1{font-size:clamp(30px,4.2vw,50px);max-width:26ch}
+.top p{max-width:68ch;color:#d6ebe3;margin:14px 0 0}
+.about{margin-top:22px;background:var(--lime);color:#13201e;border-radius:14px;padding:18px 20px}
+.top .about-t{font:700 20px/1.2 "Inter Tight",sans-serif;margin:0 0 12px;color:#00463c;max-width:none}
+.about-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;font-size:15px;line-height:1.5}
+.about-g b{display:block;font-size:13px;color:#00463c;margin-bottom:3px}
+.about-cs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:16px;padding-top:14px;border-top:1px solid #b9d98a;font-size:15px}
+.about-cs b{display:block;font:700 15px "Inter Tight",sans-serif;color:#00463c;margin-bottom:4px}
+.about-cs ul{margin:0;padding-left:18px}.about-cs li{margin-bottom:3px}
+@media(max-width:760px){.about-g,.about-cs{grid-template-columns:1fr}}
+.proto{background:var(--card);border-bottom:1px solid var(--line)}
+.proto-k{font-size:13px;font-weight:600;color:var(--hi);margin:0 0 6px}
+.proto h2{font-size:clamp(22px,2.6vw,32px);margin-bottom:8px}
+.proto p{max-width:75ch;margin:0 0 8px}
+.proto-note{margin-top:12px!important;font-weight:600;color:var(--hi)}
+.proto-l{margin:0;padding-left:20px;max-width:90ch}.proto-l li{margin-bottom:4px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.tools input{flex:1 1 240px;font:16px Inter,sans-serif;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.item:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+button.primary{background:var(--deep);color:#fff;border-color:var(--deep)}
+.flabel{font-weight:600;font-size:15px}.fhint{font-size:13px;color:var(--mute);flex-basis:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:36px;padding:4px 12px;border-radius:99px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--lime);color:#13201e;border-color:#b9d98a}
+.board{display:grid;grid-template-columns:repeat(5,minmax(230px,1fr));gap:14px}
+.col p.hint{font-size:13px;color:var(--mute);margin:0 0 10px;position:sticky;top:0;background:var(--bg);padding:2px 0 6px;z-index:1}
+.item{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 13px;margin-bottom:10px;cursor:pointer;transition:opacity .2s,border-color .2s;font-size:14.5px;line-height:1.45;color:var(--ink)}
+.item .meta{display:block;font-size:12.5px;color:var(--mute);margin-top:6px}
+.item .tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:light-dark(#e9f1ee,#1f2d2a);margin:6px 4px 0 0;color:var(--mute)}
+.item.on{border-color:var(--hi);box-shadow:0 0 0 2px var(--hi) inset}
+.item.sel{background:var(--lime);color:#13201e;border-color:#b9d98a}
+.item.sel .meta,.item.sel .tag{color:#3b4d48}
+.board.tracing .item:not(.on){opacity:var(--dim)}
+.item.hidden{display:none}
+.st{font-weight:600;font-size:12px;padding:2px 8px;border-radius:99px;margin-left:6px;white-space:nowrap}
+.st.t{background:var(--coral);color:#fff}.st.ok{background:#00463c;color:#fff}.st.d{background:#ffd9a8;color:#5a3300}.st.i{background:light-dark(#e3e7ea,#2a3436);color:var(--ink)}
+.new{font-size:11px;font-weight:600;color:var(--coral);margin-left:6px}
+.trail{border-top:1px solid var(--line)}
+.trail h3{font-size:clamp(22px,2.4vw,30px);margin-bottom:6px}
+.chain{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:18px}
+.chain div{border-left:3px solid var(--hi);padding-left:10px;font-size:14px}
+.chain b{display:block;font-size:13px;color:var(--mute);font-weight:600;margin-bottom:4px}
+.chain ul{margin:0;padding-left:16px}.chain li{margin-bottom:4px}
+.empty{color:var(--mute)}
+form{display:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px}
+form.open{display:block}
+form textarea{width:100%;font:16px Inter,sans-serif;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:70px}
+form .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px;margin:12px 0}
+form label{font-size:14px;display:flex;gap:8px;align-items:flex-start}
+form label input{margin-top:4px;width:18px;height:18px}
+.err{color:var(--coral);font-size:14px;min-height:20px}
+.boardwrap{overflow-x:auto;padding-bottom:6px}
+.boardwrap .board{min-width:1210px}
+.lanes{display:grid;grid-template-columns:repeat(5,minmax(230px,1fr));gap:14px;min-width:1210px;margin-bottom:12px}
+.lanes span{position:relative;background:var(--deep);color:#fff;font:600 14px "Inter Tight",sans-serif;padding:8px 12px;border-radius:8px}
+.lanes span:not(:last-child)::after{content:"";position:absolute;right:-14px;top:50%;width:14px;height:2px;background:var(--deep)}
+.loopbar{min-width:1210px;margin-top:10px;height:46px;border:2px dashed var(--hi);border-top:0;border-radius:0 0 22px 22px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;font-size:14px;color:var(--hi);font-weight:500}
+.item.loose{border-style:dashed;background:transparent}
+.item.loop{border-left:4px solid var(--hi)}
+.howto{margin:0 0 10px;font-size:15px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--hi);border-radius:10px;padding:10px 14px}
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:13px;color:var(--mute);margin:0 0 12px}
+.lg{display:inline-block;width:26px;height:14px;border-radius:4px;margin-right:-8px;vertical-align:middle}
+.lg.solid{border:2px solid var(--line);background:var(--card)}.lg.dash{border:2px dashed var(--mute)}
+.lg.loopk{width:auto;height:auto;color:var(--hi);font-weight:700;margin-right:-10px}
+.evt{font-size:11px;font-weight:600;color:var(--hi);margin-right:2px}
+.cx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 0;font-size:14px}
+.cx span{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.cx b{display:block;font-size:12px;color:var(--hi);margin-bottom:2px}
+@media(max-width:760px){.cx{grid-template-columns:1fr}}
+.agent{display:block;font-size:11.5px;font-weight:600;color:var(--hi);margin-bottom:4px}
+.human{display:block;font-size:11.5px;font-weight:600;color:#9a4a00;margin-bottom:4px}
+.item.sel .human{color:#6b3400}
+.later{font-size:13px;color:var(--mute);border:1px dashed var(--line);border-radius:12px;padding:12px}
+.roles{display:grid;grid-template-columns:repeat(5,minmax(230px,1fr));gap:14px;min-width:1210px;margin:-4px 0 12px;font-size:12.5px;font-weight:600}
+.roles span{padding:6px 10px;border-radius:8px}
+.r-ag{grid-column:1/3;background:light-dark(#e6f5c8,#22331f);color:light-dark(#00463c,#cfe9b0)}
+.r-hu{grid-column:3/6;background:light-dark(#ffe9d6,#3a2a1c);color:light-dark(#9a4a00,#ffc99a)}
+.agents,.pratica,.base{border-top:1px solid var(--line)}
+.pipe{display:grid;grid-template-columns:3fr 2fr;gap:18px}
+.pipe>div{border-radius:12px;padding:16px 20px;font-size:15px}
+.who-ag{background:var(--deep);color:#fff}.who-ag b{color:var(--lime)}
+.who-hu{background:var(--lime);color:#13201e}.who-hu b{color:#00463c}
+.pipe b{display:block;font:700 17px "Inter Tight",sans-serif;margin-bottom:8px}
+.pipe ol{margin:0;padding-left:20px}.pipe li{margin-bottom:6px}
+@media(max-width:760px){.pipe{grid-template-columns:1fr}}
+.cmp{border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15px}
+.cmp-h,.cmp-r{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1.4fr);gap:16px;padding:12px 18px;align-items:start}
+.cmp-h{background:var(--deep);color:#fff;font:600 14px "Inter Tight",sans-serif}
+.cmp-r{border-top:1px solid var(--line)}
+.cmp-r b{font-family:"Inter Tight",sans-serif}
+.cmp-r span:last-child{display:flex;gap:10px}
+.cmp-r i{font-style:normal;color:var(--hi);font-weight:700;flex:none;width:14px}
+.cmp-r .muted{color:var(--mute)}
+@media(max-width:700px){.cmp-h{display:none}.cmp-h,.cmp-r{grid-template-columns:1fr;gap:4px}}
+.srcs-t{font:600 15px "Inter Tight",Inter,sans-serif;margin:0 0 8px}
+.srcs{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0 0 20px;max-width:1000px}
+.srcs li{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:14px}
+.stack{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.stack>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;font-size:15px}
+.stack b{display:block;font:700 17px "Inter Tight",sans-serif;color:var(--hi);margin-bottom:6px}
+.steps-t{font-size:20px;margin:28px 0 12px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;counter-reset:st}
+.steps li{counter-increment:st;border-top:3px solid var(--deep);padding-top:10px;font-size:15px}
+.steps li::before{content:counter(st);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--deep);color:#fff;font:700 13px "Inter Tight",sans-serif;margin-bottom:8px}
+.steps b{display:block;font-family:"Inter Tight",sans-serif;font-size:16px;margin-bottom:4px}
+@media(max-width:860px){.stack,.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.stack,.steps{grid-template-columns:1fr}}
+.lead2{max-width:70ch;color:var(--mute);margin:8px 0 18px}
+.refs{display:flex;flex-direction:column;gap:6px;margin-top:20px;font-size:15px}
+.refs a{color:var(--hi)}
+footer{font-size:13px;color:var(--mute)}
+@media(min-width:900px){.col{max-height:68vh;overflow-y:auto;padding-right:4px}}
+@media(max-width:760px){.chain{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.item{transition:none}}
+.ev{display:block;font-size:13.5px;color:var(--mute);margin-top:6px;padding-left:8px;border-left:2px solid var(--line)}
+.who{font-size:12px;color:var(--mute);white-space:nowrap}
+.evl{margin:4px 0 6px;padding-left:14px;font-size:13px;color:var(--mute)}
+.item.sel .ev,.item.sel .who{color:#3b4d48}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<a class="back" href="cases.html#case-6">← Voltar ao Case 06 · Operação de Pesquisa Potencializada por IA</a>
+<h1>Portal de pesquisa: repositório e rastreabilidade</h1>
+<p>Um repositório de pesquisa montado com a lógica de atomic research. Cada fonte de dados gera fatos, e cada fato guarda suas evidências e tags. Os fatos se juntam em insights, que levam a oportunidades e soluções. Um mesmo fato pode servir de base para vários insights.</p>
+<div class="about" aria-label="O que é este protótipo">
+<p class="about-t">O que é este protótipo</p>
+<div class="about-g">
+<div><b>A origem</b>Uma reprodução do portal de pesquisa que criei na Conta Simples. Lá, ele reunia transcrições de entrevistas, pesquisas de satisfação, dados de uso do Amplitude e dados transacionais dos produtos, com agentes de IA ajudando a separar e organizar o material.</div>
+<div><b>Para que servia</b>Saber de onde veio cada solução e manter um repositório sempre atualizado, que qualquer time podia consultar e alimentar.</div>
+<div><b>O que tem aqui</b>O mesmo portal, preenchido com um exemplo fictício para mostrar como ele funciona na prática. Nenhum dado real foi usado.</div>
+</div>
+<div class="about-cs">
+<div><b>Quem usava na Conta Simples</b><ul><li>PMs e designers, no discovery e na priorização</li><li>Engenharia, para entender o porquê de cada solução</li><li>CX e atendimento, que alimentavam e consultavam as dores dos clientes</li><li>Comercial, marketing e liderança, para defender propostas, posicionar o produto e decidir</li></ul></div>
+<div><b>Por que foi importante</b><ul><li><strong>Decisões com evidência:</strong> roadmap e priorização passaram a citar dados da pesquisa</li><li><strong>Menos pesquisa repetida:</strong> os times consultavam o que já existia antes de abrir um estudo novo</li><li><strong>Pesquisa para todos:</strong> outros times passaram a alimentar e consultar o repositório sozinhos</li><li><strong>Rastreio:</strong> dava para mostrar de quais dados cada solução nasceu</li></ul></div>
+</div></div>
+</div></header>
+<section class="band proto"><div class="wrap">
+<p class="proto-k">Protótipo navegável · exemplo fictício</p>
+<h2>Como o portal funciona, com um exemplo</h2>
+<p>Abaixo, um protótipo navegável com a mesma lógica do portal da Conta Simples. O exemplo é um app fictício de agendamento para pequenos negócios, como salões e clínicas:</p>
+<ul class="proto-l">
+<li><b>Experimentos</b> são as fontes: entrevistas, NPS, dados de uso, atendimento, cancelamentos, concorrentes e testes.</li>
+<li><b>Fatos</b> são o que cada fonte mostra, sempre com a evidência e a origem.</li>
+<li><b>Insights</b> ligam fatos de fontes diferentes, com grau de confiança: quanto mais fontes, mais confiança.</li>
+<li><b>Oportunidades e soluções</b> são decididas por pessoas, e cada solução tem status e medida de sucesso.</li>
+</ul>
+<p class="proto-note">A IA ajuda a extrair e organizar fatos. Insights, oportunidades e soluções são sempre escritos e decididos por pessoas, e cada um aponta para os fatos que o sustentam.</p>
+</div></section>
+
+<main class="band"><div class="wrap">
+<div class="tools">
+<input id="q" type="search" placeholder="Buscar em fatos, evidências, insights e soluções" aria-label="Buscar">
+<button class="primary" id="addBtn" type="button">Novo insight</button>
+<button id="clear" type="button">Limpar trilha</button>
+</div>
+<div class="tools"><span class="flabel">Filtrar por tag:</span><div class="chips" id="chips" aria-label="Filtrar por tag"></div><span class="fhint">Mostra os fatos com a tag e tudo o que eles sustentam, até as soluções.</span></div>
+
+<form id="form" aria-label="Novo insight">
+<h3 style="font-size:20px">Novo insight, a partir dos fatos</h3>
+<p class="empty" style="margin:6px 0 10px;font-size:14px">Todo insight se apoia em pelo menos dois fatos, de preferência de experimentos diferentes. É o que garante a rastreabilidade.</p>
+<textarea id="ftxt" placeholder="Ex.: Quem usa pelo celular desiste mais na configuração da agenda"></textarea>
+<div class="picks" id="picks"></div>
+<div class="err" id="ferr" role="status"></div>
+<button class="primary" type="submit">Salvar insight</button> <button type="button" id="fcancel">Cancelar</button>
+</form>
+
+<p class="howto"><b>Como usar:</b> clique numa solução para ver de quais fatos e experimentos ela nasceu, ou num fato para ver aonde ele chegou. A trilha completa aparece logo abaixo do quadro.</p>
+<p class="legend"><span class="lg solid"></span>Ligado às etapas anteriores <span class="lg dash"></span>Item solto: fica no repositório até ser usado <span class="lg loopk">↩</span>Volta do ciclo</p>
+<div class="boardwrap">
+<div class="lanes" aria-hidden="true"><span>Experimentos</span><span>Fatos</span><span>Insights</span><span>Oportunidades</span><span>Soluções</span></div>
+<div class="roles" aria-hidden="true"><span class="r-ag">A IA ajuda a organizar, pessoas revisam</span><span class="r-hu">Feito por pessoas: interpretar e decidir</span></div>
+<div class="board" id="board"></div>
+<div class="loopbar"><span>↩ Hora de testar: a solução vira um novo experimento, e o ciclo recomeça</span></div>
+</div>
+</div></main>
+
+<section class="band trail" id="trailSec" aria-live="polite" hidden><div class="wrap" id="trail"></div></section>
+
+<section class="band pratica"><div class="wrap">
+<h2 style="font-size:clamp(22px,2.4vw,30px)">Como coloquei o portal em prática</h2>
+<p class="lead2">O portal não era uma ferramenta pronta: montei com ferramentas do dia a dia, ligadas por automações.</p>
+<div class="stack">
+<div><b>Google Sheets e AppSheet</b><span>A base do portal: uma planilha com uma aba para cada camada (fontes, fatos, insights, oportunidades e soluções), que o AppSheet transformava num site para os times consultarem e alimentarem.</span></div>
+<div><b>Skills do Claude</b><span>Extraíam os fatos das transcrições e aplicavam as tags da lista combinada.</span></div>
+<div><b>n8n</b><span>Workflows que puxavam para o portal os dados do Amplitude, das pesquisas e das transações.</span></div>
+<div><b>Slack</b><span>Avisava os times sobre insights novos e respondia perguntas com base no repositório.</span></div>
+</div>
+<h3 class="steps-t">A implantação, passo a passo</h3>
+<ol class="steps">
+<li><b>Piloto com um time</b><span>Comecei com um time só, para ajustar as camadas antes de abrir para a empresa.</span></li>
+<li><b>Lista de tags combinada</b><span>Definimos com os times a lista de tags antes de alimentar o portal.</span></li>
+<li><b>Agentes ligados às fontes</b><span>Com n8n e skills do Claude, os agentes passaram a coletar os dados de cada fonte e a registrar os fatos no portal.</span></li>
+<li><b>Treinamento</b><span>Sessões com os times para ensinar a consultar e a registrar fatos e insights.</span></li>
+<li><b>Ritual recorrente</b><span>Revisões periódicas de insights e oportunidades com os times.</span></li>
+</ol>
+</div></section>
+<section class="band agents"><div class="wrap">
+<h2 style="font-size:clamp(22px,2.4vw,30px)">Como os agentes alimentam o portal</h2>
+<p class="lead2">Agentes de IA fazem o trabalho repetitivo de separar e organizar os dados. As pessoas revisam e tomam as decisões. Assim o repositório cresce rápido sem perder a qualidade.</p>
+<div class="pipe">
+<div class="who-ag"><b>Agentes</b><ol>
+<li><strong>Recebem as fontes:</strong> transcrições, pesquisas, dados de uso e de vendas, chamados de atendimento e as demais fontes listadas abaixo</li>
+<li><strong>Extraem fatos</strong> de cada fonte, sempre ligados ao trecho ou ao dado de origem</li>
+<li><strong>Marcam cada fato com tags</strong> de uma lista padrão: tema, público, produto</li>
+<li><strong>Dão uma nota de 1 a 5 para cada fato:</strong> quanto mais evidências e fontes diferentes, maior a nota. Na busca, os fatos com nota maior aparecem primeiro</li>
+<li><strong>Transformam números em fatos</strong>, como percentuais e comparações</li>
+<li><strong>Respondem perguntas</strong> que cruzam vários estudos, sempre com a fonte</li>
+</ol></div>
+<div class="who-hu"><b>Pessoas</b><ol>
+<li><strong>Revisam os fatos</strong> antes de entrarem no repositório</li>
+<li><strong>Cuidam da lista de tags</strong>, para a busca continuar funcionando</li>
+<li><strong>Escrevem e validam os insights</strong>, apoiados em pelo menos dois fatos</li>
+<li><strong>Decidem as oportunidades, as soluções</strong> e o que vai para teste</li>
+</ol></div>
+</div>
+</div></section>
+<section class="band base"><div class="wrap">
+<h2 style="font-size:clamp(22px,2.4vw,30px)">Base do método: atomic research</h2>
+<p class="lead2">O portal segue a estrutura de atomic research. Os experimentos geram fatos, e cada fato, com sua evidência e suas tags, é a menor parte do conhecimento. Insights e conclusões são construídos a partir dos fatos. Na Conta Simples, adaptei o método em três pontos: o portal recebia dados de muitas fontes, não só de entrevistas; cada insight ganhava um grau de confiança; e criei uma etapa a mais, a das soluções.</p>
+<p class="srcs-t">Fontes que o portal podia receber</p>
+<ul class="srcs"><li>Entrevistas e testes de usabilidade</li><li>Pesquisas de satisfação e NPS</li><li>Dados de uso do produto (Amplitude)</li><li>Dados transacionais dos produtos</li><li>Chamados e conversas de atendimento</li><li>Gravações de reuniões comerciais</li><li>Motivos de cancelamento</li><li>Avaliações nas lojas de apps</li><li>Análises de concorrentes</li></ul>
+<div class="cmp" role="table"><div class="cmp-h" role="row"><span role="columnheader">Camada</span><span role="columnheader">No método, como os autores descrevem</span><span role="columnheader">Como adaptei no portal da Conta Simples</span></div><div class="cmp-r" role="row"><b role="cell">Experimentos</b><span role="cell">As atividades de pesquisa que geram os dados</span><span role="cell"><i aria-hidden="true">→</i>Tudo o que ajuda a entender o cliente, do qualitativo ao quantitativo: entrevistas e testes de usabilidade, NPS, eventos de uso no Amplitude, volume de transações por produto, chamados de atendimento, motivos de cancelamento e análises de concorrentes</span></div><div class="cmp-r" role="row"><b role="cell">Fatos</b><span role="cell">Observação, evidência e tags</span><span role="cell"><i aria-hidden="true">→</i>Seguem o método e ganham uma nota de 1 a 5; a evidência pode ser citação, observação ou número</span></div><div class="cmp-r" role="row"><b role="cell">Insights</b><span role="cell">Padrões que ligam vários fatos</span><span role="cell"><i aria-hidden="true">→</i>Apoiados em pelo menos dois fatos, escritos em contexto, causa e efeito, com grau de confiança</span></div><div class="cmp-r" role="row"><b role="cell">Conclusões</b><span role="cell">Recomendações e decisões</span><span role="cell"><i aria-hidden="true">→</i>Viraram oportunidades, escritas como perguntas “como podemos”</span></div><div class="cmp-r" role="row"><b role="cell">Soluções</b><span role="cell" class="muted">—</span><span role="cell"><i aria-hidden="true">→</i>Camada que acrescentei: cada solução se liga às oportunidades, com status e medida de sucesso</span></div></div>
+<p class="refs"><b>Referências</b>
+<a href="https://maze.co/collections/user-research/atomic-research/">Maze · Atomic research explained: applications for modern UX teams</a>
+<a href="https://www.userinterviews.com/ux-research-field-guide-chapter/atomic-research-nuggets">User Interviews · Atomic research nuggets (UX Research Field Guide)</a>
+<a href="https://medium.com/design-bootcamp/what-is-atomic-research-1c64cbcc7dc2">Bootcamp (Medium) · What is atomic research?</a>
+<a href="https://www.koji.so/docs/atomic-research-nuggets-guide">Koji · Atomic research: the complete guide to research nuggets</a>
+<span>Daniel Pidcock e Marielle de Geest · Atomic UX Research cheatsheet (Glean.ly)</span></p>
+</div></section>
+<footer class="band"><div class="wrap">Exemplo fictício, criado para mostrar o funcionamento do portal: empresa, números e falas são ilustrativos. Nenhum dado real de clientes ou da Conta Simples foi usado. · <a href="cases.html" style="color:var(--hi)">Ver todos os cases</a></div></footer>
+
+<script>
+{
+const X=[
+{id:'X1',k:'Entrevistas',t:'Entrevistas com novos clientes',m:'10 entrevistas em profundidade',d:'mar'},
+{id:'X2',k:'Pesquisa',t:'Pesquisa de satisfação (NPS) · comentários',m:'1.200 respostas',d:'trimestral'},
+{id:'X3',k:'Dados de uso',t:'Funil de ativação no Amplitude',m:'Eventos dos primeiros 30 dias',d:'contínuo'},
+{id:'X4',k:'Atendimento',t:'Chamados de suporte do trimestre',m:'Chamados classificados por motivo',d:'trimestral'},
+{id:'X5',k:'Cancelamento',t:'Motivos de cancelamento',m:'Formulário de saída',d:'contínuo'},
+{id:'X6',k:'Concorrência',t:'Análise de concorrentes',m:'4 apps comparados',d:'semestral'},
+{id:'X7',k:'Teste de usabilidade',t:'Teste do cadastro e da configuração',m:'6 participantes',d:'abr'},
+{id:'X8',k:'Planejado',t:'Teste A/B da configuração guiada',m:'Próximo passo, depois do protótipo',d:'—',from:'S1'}];
+const F=[
+{id:'F1',t:'Muitos negócios não terminam a configuração da agenda.',x:['X3','X7'],g:['Onboarding'],ev:[['n','42% não terminam a configuração na primeira semana.','Funil de ativação'],['o','Participantes travaram na etapa de horários de funcionamento.','Teste de usabilidade']]},
+{id:'F2',t:'Os clientes não entendem a diferença entre os planos.',x:['X1','X4'],g:['Planos'],ev:[['c','Não sei se preciso do plano Pro para mandar lembrete.','Entrevista 4'],['n','18% dos chamados são dúvidas sobre planos.','Chamados']]},
+{id:'F3',t:'O lembrete automático é o recurso mais valorizado.',x:['X2','X1'],g:['Lembretes'],ev:[['n','Lembrete é o tema mais citado nos comentários de promotores.','NPS'],['c','Desde o lembrete, quase ninguém falta.','Entrevista 7']]},
+{id:'F4',t:'As faltas dos clientes finais são a maior dor dos negócios.',x:['X1'],g:['Lembretes'],ev:[['o','7 de 10 entrevistados citaram as faltas como o maior prejuízo.','Entrevistas']]},
+{id:'F5',t:'Quem cancela cita falta de tempo para configurar.',x:['X5'],g:['Onboarding','Cancelamento'],ev:[['n','35% dos cancelamentos citam “não tive tempo de configurar”.','Formulário de saída']]},
+{id:'F6',t:'Concorrentes oferecem configuração assistida.',x:['X6'],g:['Concorrência','Onboarding'],ev:[['o','3 de 4 concorrentes têm importação de agenda ou configuração guiada.','Análise de concorrentes']]},
+{id:'F7',t:'O uso é principalmente pelo celular.',x:['X3'],g:['Mobile'],ev:[['n','71% das sessões vêm do app.','Amplitude']]},
+{id:'F8',t:'O sinal antecipado reduz faltas, mas pouca gente usa.',x:['X3','X2'],g:['Pagamentos','Lembretes'],ev:[['n','Só 9% dos negócios ativaram o sinal antecipado.','Amplitude'],['c','Nem sabia que dava para cobrar um sinal.','Comentário no NPS']]},
+{id:'F9',t:'Os clientes pedem um relatório simples de faturamento.',x:['X2'],g:['Relatórios'],ev:[['c','Queria ver quanto faturei no mês sem exportar planilha.','Comentário no NPS']]}];
+let I=[
+{id:'I1',t:'A configuração inicial é longa demais para quem toca o negócio sozinho, e isso derruba a ativação.',cx:['Os donos de negócio configuram a agenda pelo celular, entre um atendimento e outro','a configuração pede muitas etapas e não tem ajuda','e muitos desistem ou cancelam antes de ver valor'],f:['F1','F5','F6','F7'],by:'Pesquisadora'},
+{id:'I2',t:'O valor está em reduzir faltas, mas os recursos que mais ajudam nisso ficam escondidos.',cx:['Os negócios contratam o app para ter menos faltas','o lembrete e o sinal antecipado resolvem isso','mas o sinal quase não é descoberto'],f:['F3','F4','F8'],by:'Pesquisadora'},
+{id:'I3',t:'A dúvida sobre os planos atrasa a decisão de compra.',cx:['Os clientes comparam planos antes de assinar','a página não diz o que cada plano resolve','e as dúvidas viram chamados no suporte'],f:['F2'],by:'Pesquisadora'}];
+const O=[
+{id:'O1',t:'Como fazer o negócio configurar a agenda em poucos minutos, pelo celular?',i:['I1']},
+{id:'O2',t:'Como colocar o combate às faltas no centro da primeira experiência?',i:['I2']},
+{id:'O3',t:'Como deixar claro o que cada plano resolve?',i:['I3']}];
+const S=[
+{id:'S1',t:'Configuração guiada pelo celular, com importação da agenda.',o:['O1'],s:['t','Em teste'],me:'ativação em 7 dias'},
+{id:'S2',t:'Lembrete e sinal antecipado ligados por padrão no primeiro uso.',o:['O2'],s:['ok','Lançada'],me:'taxa de faltas'}];
+
+const $=s=>document.querySelector(s);
+const pl=(n,a,b)=>n+' '+(n===1?a:b);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const all=()=>[...X,...F,...I,...O,...S];
+const byId=id=>all().find(x=>x.id===id);
+const tags=[...new Set(F.flatMap(f=>f.g))];
+let sel=null,tag=null,q='',newIds=new Set();
+
+const up=x=>x.x?x.x:x.f?x.f:x.i?x.i:x.o?x.o:[];
+const down=(id,loop)=>[...(loop?X.filter(x=>x.from===id):[]),...F.filter(f=>f.x.includes(id)),...I.filter(i=>i.f.includes(id)),...O.filter(o=>o.i.includes(id)),...S.filter(s=>s.o.includes(id))].map(x=>x.id);
+function trail(id){
+  const set=new Set([id]);
+  const goUp=i=>up(byId(i)).forEach(p=>{if(!set.has(p)){set.add(p);goUp(p)}});
+  const goDown=i=>down(i,i===id).forEach(c=>{if(!set.has(c)){set.add(c);goDown(c)}});
+  goUp(id);goDown(id);return set;
+}
+function upTrail(id){const set=new Set();const g=i=>up(byId(i)).forEach(p=>{if(!set.has(p)){set.add(p);g(p)}});g(id);return set}
+const factsOf=x=>[...upTrail(x.id)].filter(i=>i[0]==='F');
+const expsOf=fs=>new Set(fs.flatMap(f=>byId(f).x));
+const field=fs=>[...expsOf(fs)].some(x=>/Entrevista|Teste|Campo/.test(byId(x).k));
+const conf=fs=>{const e=expsOf(fs).size;return e>=2&&fs.length>=3&&field(fs)?['ok','Confiança alta']:e>=2?['d','Confiança média']:['i','Confiança baixa']};
+const EVT={c:'Citação',o:'Observação',n:'Número'};
+const evHtml=e=>`<span class="evt">${EVT[e[0]]}</span> `+(e[0]==='c'?`“${esc(e[1])}”`:e[0]==='n'?`<strong>${esc(e[1])}</strong>`:esc(e[1]))+` <span class="who">${esc(e[2])}</span>`;
+const fscore=f=>Math.min(5,f.ev.length+f.x.length+(f.ev.some(e=>e[0]!=='c')?1:0));
+const uses=id=>I.filter(i=>i.f.includes(id)).length;
+
+const loose=x=>(x.id[0]==='F'&&!uses(x.id))||(x.id[0]==='X'&&!F.some(f=>f.x.includes(x.id)));
+function card(x,body,meta,extra=''){return `<button type="button" class="item${loose(x)?' loose':''}${x.from?' loop':''}" data-id="${esc(x.id)}">${body}${extra}<span class="meta">${meta}</span></button>`}
+function render(){
+  const cols=[
+   ['Experimentos','De onde vêm os dados',X.map(x=>card(x,`<span class="tag" style="margin:0 0 6px">${esc(x.k)}</span><br><strong>${esc(x.t)}</strong>`,`${x.from?'↩ Volta de: '+esc(byId(x.from).t.slice(0,40))+'… · ':''}${esc(x.m)} · ${(n=>n+(n===1?' fato':' fatos'))(F.filter(f=>f.x.includes(x.id)).length)}`))],
+   ['Fatos','O que os dados mostram',[...F].sort((a,b)=>fscore(b)-fscore(a)).map(x=>card(x,`<span class="agent">Extraído por IA, revisado por pessoa</span><strong>${esc(x.t)}</strong><span class="ev">${evHtml(x.ev[0])}</span>`,`Nota ${fscore(x)}/5 · ${x.ev.length} evidência${x.ev.length>1?'s':''} · ${uses(x.id)?'usado em '+uses(x.id)+' insight'+(uses(x.id)>1?'s':''):'ainda sem insight'}`,'<br>'+x.g.map(g=>`<span class="tag">${esc(g)}</span>`).join('')))],
+   ['Insights','Como interpretamos',I.map(x=>{const c=conf(x.f);return card(x,'<span class="human">Escrito por pessoa</span>'+esc(x.t)+(newIds.has(x.id)?'<span class="new">novo</span>':''),`${pl(x.f.length,'fato','fatos')} · ${pl(expsOf(x.f).size,'experimento','experimentos')} · ${esc(x.by)}`,`<br><span class="st ${c[0]}">${c[1]}</span>`)})],
+   ['Oportunidades','Onde podemos agir',O.map(x=>card(x,'<span class="human">Escrito por pessoa</span>'+esc(x.t),`${pl(x.i.length,'insight','insights')} · ${pl(factsOf(x).length,'fato','fatos')} na base`))],
+   ['Soluções','O que vamos testar',S.map(x=>{const k=factsOf(x);return card(x,'<span class="human">Decidido por pessoas</span>'+esc(x.t),`Medida: ${esc(x.me)} · ${k.length} fatos · ${expsOf(k).size} experimentos`,`<br><span class="st ${x.s[0]}">${esc(x.s[1])}</span>`)})]];
+  $('#board').innerHTML=cols.map(([h,hint,items])=>`<section class="col" aria-label="${h}"><p class="hint">${hint}</p>${items.join('')}${h==='Soluções'?'<p class="later">Cada solução entra com status e medida de sucesso, decidida pelo time.</p>':''}</section>`).join('');
+  $('#chips').innerHTML=tags.map(g=>`<button type="button" class="chip" aria-pressed="${g===tag}" data-g="${esc(g)}">${esc(g)}</button>`).join('');
+  apply();
+}
+function apply(){
+  const b=$('#board');let on=null;
+  if(sel)on=trail(sel);
+  else if(tag){on=new Set();F.filter(f=>f.g.includes(tag)).forEach(f=>trail(f.id).forEach(i=>on.add(i)))}
+  b.classList.toggle('tracing',!!on);
+  b.querySelectorAll('.item').forEach(el=>{
+    const id=el.dataset.id,x=byId(id);
+    el.classList.toggle('on',!!on&&on.has(id));
+    el.classList.toggle('sel',id===sel);
+    const txt=(x.t+' '+(x.g||[]).join(' ')+' '+(x.ev||[]).map(e=>e[1]).join(' ')).toLowerCase();
+    el.classList.toggle('hidden',!!(q&&!txt.includes(q)));
+  });
+  showTrail(on);
+}
+function showTrail(on){
+  const t=$('#trail');
+  $('#trailSec').hidden=!on;
+  if(!on){t.innerHTML='';return}
+  const x=sel?byId(sel):{t:'Tag: '+tag},pick=p=>[...on].filter(i=>i[0]===p).map(byId);
+  const col=(l,arr,f)=>`<div><b>${l} (${arr.length})</b>${arr.length?'<ul>'+arr.map(a=>`<li>${f(a)}</li>`).join('')+'</ul>':'<span class="empty">Nenhum</span>'}</div>`;
+  t.innerHTML=`<h3>${esc(x.t.length>90?x.t.slice(0,88)+'…':x.t)}</h3><p class="empty" style="margin:0">Tudo o que está ligado a ${sel?'este item':'esta tag'}, do experimento à solução.</p>${x.cx?`<p class="cx"><span><b>Contexto</b>${esc(x.cx[0])}</span><span><b>Causa</b>${esc(x.cx[1])}</span><span><b>Efeito</b>${esc(x.cx[2])}</span></p>`:''}
+  <div class="chain">${col('Experimentos',pick('X'),a=>esc(a.t))}${col('Fatos e evidências',pick('F'),a=>`<strong>${esc(a.t)}</strong><ul class="evl">${a.ev.map(e=>`<li>${evHtml(e)}</li>`).join('')}</ul>`)}${col('Insights',pick('I'),a=>esc(a.t))}${col('Oportunidades',pick('O'),a=>esc(a.t))}${col('Soluções',pick('S'),a=>esc(a.t)+` <span class="st ${a.s[0]}">${esc(a.s[1])}</span>`)}</div>`;
+}
+$('#board').addEventListener('click',e=>{const el=e.target.closest('.item');if(!el)return;sel=sel===el.dataset.id?null:el.dataset.id;tag=null;render()});
+$('#chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;tag=tag===c.dataset.g?null:c.dataset.g;sel=null;render()});
+$('#q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();apply()});
+$('#clear').addEventListener('click',()=>{sel=null;tag=null;q='';$('#q').value='';render()});
+const form=$('#form');
+$('#addBtn').addEventListener('click',()=>{
+  $('#picks').innerHTML=F.map(f=>`<label><input type="checkbox" value="${esc(f.id)}"><span>${esc(f.t)}</span></label>`).join('');
+  $('#ftxt').value='';$('#ferr').textContent='';form.classList.add('open');$('#ftxt').focus();
+});
+$('#fcancel').addEventListener('click',()=>form.classList.remove('open'));
+form.addEventListener('submit',e=>{
+  e.preventDefault();
+  const t=$('#ftxt').value.trim(),f=[...form.querySelectorAll('input:checked')].map(c=>c.value);
+  if(t.length<10){$('#ferr').textContent='Escreva o insight em uma frase.';return}
+  if(f.length<2){$('#ferr').textContent='Escolha pelo menos dois fatos como base.';return}
+  const id='I'+(I.length+1);I=[...I,{id,t,f,by:'Você'}];newIds.add(id);
+  form.classList.remove('open');sel=id;render();
+});
+render();
+}
+</script>
+</body>
+</html>
